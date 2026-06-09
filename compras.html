@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de Compras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Pastéis — fundo em lavanda muito suave */
+      --bg:         #faf8ff;
+      --bg2:        #f2eeff;
+      --bg3:        #ece8fa;
+      --text:       #2d2640;
+      --text2:      #6b5f88;
+      --text3:      #a899c4;
+      --border:     rgba(130,100,200,0.13);
+      --border2:    rgba(130,100,200,0.25);
+
+      /* Menta — accent principal (comprado, ok) */
+      --accent:     #4ea882;
+      --accent-bg:  #d8f5ec;
+      --accent-txt: #1a5c45;
+
+      /* Pêssego — aviso */
+      --warn-bg:    #fde8d8;
+      --warn-txt:   #7a3a10;
+
+      /* Rosa — perigo/acabando */
+      --danger-bg:  #fde0ea;
+      --danger-txt: #8c1f45;
+
+      /* Azul céu — info */
+      --info-bg:    #ddeeff;
+      --info-txt:   #1a4a7a;
+
+      /* Amarelo — histórico accent */
+      --hist-bg:    #fef3c7;
+      --hist-txt:   #6b4500;
+
+      --radius:     12px;
+      --radius-sm:  8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:         #1e1a2e;
+        --bg2:        #272038;
+        --bg3:        #1a1626;
+        --text:       #ede8ff;
+        --text2:      #b0a0d0;
+        --text3:      #6a5e8a;
+        --border:     rgba(180,150,255,0.12);
+        --border2:    rgba(180,150,255,0.22);
+        --accent:     #5ecba1;
+        --accent-bg:  #0d3d2c;
+        --accent-txt: #a7e8cf;
+        --warn-bg:    #3d1e08;
+        --warn-txt:   #f9c38a;
+        --danger-bg:  #3d0f22;
+        --danger-txt: #f4a0bf;
+        --info-bg:    #0a1e38;
+        --info-txt:   #8ac4f5;
+        --hist-bg:    #2e1f00;
+        --hist-txt:   #f5d58a;
+      }
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--bg);
+      border-bottom: 0.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(135deg, #f5eeff 0%, #faf8ff 60%, #e8f5fd 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      .topbar { background: var(--bg); }
+    }
+    .topbar-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .topbar-title i { color: #b07fe8; font-size: 20px; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+    .sync-label { font-size: 11px; color: var(--text3); }
+
+    .main { max-width: 600px; margin: 0 auto; padding: 16px; }
+
+    /* Setup */
+    .setup-card {
+      background: var(--bg);
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .setup-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .setup-card p { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
+    .setup-card code {
+      font-size: 12px;
+      background: var(--bg2);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+    .setup-card a { color: var(--info-txt); }
+    .input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+
+    /* Inputs & Buttons */
+    input[type=text], input[type=password], input[type=number] {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border2);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus { border-color: #b07fe8; box-shadow: 0 0 0 3px rgba(176,127,232,0.15); }
+    input[type=number] { flex: 0; width: 70px; }
+    .unit-input { flex: 0 !important; width: 60px !important; }
+
+    button {
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border2);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background .12s, opacity .12s, transform .08s;
+    }
+    button:hover { background: var(--bg2); }
+    button:active { opacity: .8; transform: scale(.97); }
+    button:disabled { opacity: .4; cursor: default; }
+    .btn-primary { background: #e8d5f8; color: #5a1f8a; border-color: #d0adf0; }
+    .btn-primary:hover { background: #dfc6f5; }
+    .btn-icon {
+      padding: 7px 9px;
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+    }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-txt); border-color: transparent; }
+
+    /* Status */
+    .status {
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      display: none;
+      font-weight: 500;
+    }
+    .status.ok    { background: var(--accent-bg); color: var(--accent-txt); display: block; }
+    .status.err   { background: var(--danger-bg); color: var(--danger-txt); display: block; }
+    .status.info  { background: var(--info-bg);   color: var(--info-txt);   display: block; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+      cursor: pointer;
+      border-radius: 20px;
+      user-select: none;
+      transition: background .12s, color .12s;
+    }
+    .tab:hover { background: var(--bg2); color: var(--text); }
+    .tab.active { background: #e8d5f8; color: #5a1f8a; }
+
+    /* Add row */
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .add-row input[type=text]:first-child { min-width: 150px; }
+
+    /* Section label */
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text3);
+      font-weight: 700;
+      margin-bottom: 8px;
+      margin-top: 20px;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    /* Item */
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border);
+      margin-bottom: 6px;
+      transition: opacity .15s;
+    }
+    .item.in-stock { opacity: .55; }
+
+    .check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .12s, border-color .12s;
+    }
+    .check:hover { border-color: #b07fe8; background: #f3e8ff; }
+    .check.checked { background: var(--accent-bg); border-color: var(--accent); }
+    .check.checked i { color: var(--accent-txt); font-size: 14px; }
+
+    .item-body { flex: 1; min-width: 0; }
+    .item-name { font-size: 14px; font-weight: 600; }
+    .item-name.strike { text-decoration: line-through; color: var(--text3); font-weight: 400; }
+    .item-meta { font-size: 12px; color: var(--text3); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+    .badge-ok     { background: var(--accent-bg); color: var(--accent-txt); }
+    .badge-warn   { background: var(--warn-bg);   color: var(--warn-txt); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-txt); }
+    .badge-info   { background: var(--info-bg);   color: var(--info-txt); }
+
+    .item-del {
+      background: transparent;
+      border: none;
+      padding: 5px 7px;
+      color: var(--text3);
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    .item-del:hover { background: var(--danger-bg); color: var(--danger-txt); }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text3);
+      font-size: 14px;
+    }
+    .empty i { font-size: 32px; display: block; margin-bottom: 8px; }
+
+    /* History cards — cor por índice */
+    .hist-card {
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      margin-bottom: 8px;
+      border: none;
+    }
+    .hist-card:nth-child(5n+1) { background: #fde8f5; }
+    .hist-card:nth-child(5n+2) { background: #ddeeff; }
+    .hist-card:nth-child(5n+3) { background: #d8f5ec; }
+    .hist-card:nth-child(5n+4) { background: #fef3c7; }
+    .hist-card:nth-child(5n+0) { background: #ece8fa; }
+    @media (prefers-color-scheme: dark) {
+      .hist-card:nth-child(5n+1) { background: #3d1030; }
+      .hist-card:nth-child(5n+2) { background: #0a2038; }
+      .hist-card:nth-child(5n+3) { background: #0a3025; }
+      .hist-card:nth-child(5n+4) { background: #2e1e00; }
+      .hist-card:nth-child(5n+0) { background: #1e1838; }
+    }
+    .hist-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .hist-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text2);
+      padding: 3px 0;
+      border-top: 0.5px solid rgba(0,0,0,0.07);
+    }
+    .hist-row:first-of-type { border-top: none; }
+    .hist-row strong { color: var(--text); font-weight: 600; }
+
+    /* Config */
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 14px;
+    }
+    .config-row:last-child { border-bottom: none; }
+    .config-label { color: var(--text2); font-size: 13px; margin-top: 3px; }
+    .gist-link { color: var(--info-txt); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+
+    @media (max-width: 480px) {
+      .main { padding: 12px; }
+      .topbar-inner { padding: 10px 12px; }
+      .add-row input[type=text]:first-child { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-title">
+      <i class="ti ti-shopping-cart"></i>
+      Lista de compras
+    </div>
+    <div class="topbar-actions">
+      <span class="sync-label" id="sync-label"></span>
+      <button class="btn-icon" onclick="loadFromGist()" title="Carregar do Gist">
+        <i class="ti ti-refresh"></i>
+      </button>
+      <button class="btn-icon" onclick="saveToGist()" id="save-btn" title="Salvar no Gist">
+        <i class="ti ti-cloud-upload"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Setup -->
+  <div id="setup-panel" class="setup-card">
+    <h2>Conectar ao GitHub Gist</h2>
+    <p>
+      Seus dados ficam salvos num Gist privado, acessível em qualquer dispositivo.<br><br>
+      1. Acesse <a href="https://github.com/settings/tokens/new" target="_blank">github.com/settings/tokens/new</a><br>
+      2. Em <em>Note</em> escreva "Lista de compras"<br>
+      3. Em <em>Select scopes</em> marque apenas <code>gist</code><br>
+      4. Clique em <em>Generate token</em> e cole abaixo
+    </p>
+    <div class="input-row">
+      <input type="password" id="token-input" placeholder="ghp_seu_token_aqui" autocomplete="off">
+      <button class="btn-primary" onclick="connectGist()">
+        <i class="ti ti-plug"></i> Conectar
+      </button>
+    </div>
+    <div id="gist-id-row" style="display:none">
+      <p style="margin-bottom:8px">Já tem um Gist desta lista? Cole o ID (opcional):</p>
+      <div class="input-row">
+        <input type="text" id="gist-id-input" placeholder="ID do Gist existente">
+        <button onclick="setExistingGist()">Usar este Gist</button>
+      </div>
+    </div>
+    <div id="setup-status"></div>
+  </div>
+
+  <!-- Main app -->
+  <div id="app" style="display:none">
+    <div id="status-bar" class="status"></div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('lista', this)">Lista</div>
+      <div class="tab" onclick="switchTab('historico', this)">Histórico</div>
+      <div class="tab" onclick="switchTab('config', this)">Configurações</div>
+    </div>
+
+    <!-- Aba: Lista -->
+    <div id="tab-lista">
+      <div class="add-row">
+        <input type="text" id="new-name" placeholder="Produto" onkeydown="if(event.key==='Enter')addItem()">
+        <input type="number" id="new-qty" value="1" min="0.1" step="0.1">
+        <input type="text" id="new-unit" placeholder="un" class="unit-input">
+        <button class="btn-primary" onclick="addItem()">
+          <i class="ti ti-plus"></i> Adicionar
+        </button>
+      </div>
+
+      <div class="section-label">Precisa comprar</div>
+      <div id="list-need"></div>
+
+      <div class="section-label">Em estoque</div>
+      <div id="list-have"></div>
+    </div>
+
+    <!-- Aba: Histórico -->
+    <div id="tab-historico" style="display:none">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:16px">
+        Duração e quantidade por mês calculadas automaticamente cada vez que você marca um produto como "acabou".
+      </p>
+      <div id="hist-list"></div>
+    </div>
+
+    <!-- Aba: Configurações -->
+    <div id="tab-config" style="display:none">
+      <div class="setup-card">
+        <div class="config-row">
+          <div>
+            <div style="font-weight:500">Gist</div>
+            <div class="config-label">Onde seus dados são salvos</div>
+          </div>
+          <a id="gist-link" class="gist-link" href="#" target="_blank">
+            <i class="ti ti-external-link"></i> Abrir
+          </a>
+        </div>
+        <div class="config-row">
+          <div>
+            <div style="font-weight:500">Auto-save</div>
+            <div class="config-label">Salva no Gist a cada alteração</div>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+            <input type="checkbox" id="autosave-toggle" checked onchange="toggleAutosave()">
+            ativado
+          </label>
+        </div>
+        <div class="config-row" style="border-bottom:none;gap:8px;flex-wrap:wrap">
+          <button onclick="disconnectGist()">
+            <i class="ti ti-plug-x"></i> Desconectar
+          </button>
+          <button class="btn-danger" onclick="clearAll()">
+            <i class="ti ti-trash"></i> Apagar tudo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── State ────────────────────────────────────────────────────────────
+  let state = { items: [], history: [] };
+  let token = null;
+  let gistId = null;
+  let autosave = true;
+
+  // ── LocalStorage helpers ─────────────────────────────────────────────
+  const ls  = (k, v) => v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v);
+  const lsJ = (k, v) => v === undefined ? JSON.parse(ls(k) || 'null') : ls(k, JSON.stringify(v));
+
+  // ── Init ─────────────────────────────────────────────────────────────
+  function init() {
+    token    = ls('gc_token');
+    gistId   = ls('gc_gist_id');
+    autosave = ls('gc_autosave') !== 'false';
+    const saved = lsJ('gc_state');
+    if (saved) state = saved;
+    document.getElementById('autosave-toggle').checked = autosave;
+    if (token) {
+      showApp();
+      loadFromGist();
+    }
+    render();
+  }
+
+  // ── GitHub API ───────────────────────────────────────────────────────
+  async function connectGist() {
+    const t = document.getElementById('token-input').value.trim();
+    if (!t) { setSetupStatus('Cole o token antes de conectar.', 'err'); return; }
+    setSetupStatus('Verificando token…', 'info');
+    try {
+      const r = await fetch('https://api.github.com/user', {
+        headers: { Authorization: 'token ' + t }
+      });
+      if (!r.ok) throw new Error();
+      const u = await r.json();
+      token = t; ls('gc_token', t);
+      setSetupStatus(`Conectado como @${u.login}`, 'ok');
+      setTimeout(() => { showApp(); createGist(); }, 700);
+    } catch {
+      setSetupStatus('Token inválido ou sem permissão gist.', 'err');
+    }
+  }
+
+  async function createGist() {
+    showStatus('Criando Gist…', 'info');
+    try {
+      const r = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: { Authorization: 'token ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: 'Lista de Compras',
+          public: false,
+          files: { 'lista_compras.json': { content: JSON.stringify(state, null, 2) } }
+        })
+      });
+      const d = await r.json();
+      gistId = d.id; ls('gc_gist_id', gistId);
+      updateGistLink();
+      showStatus('Gist criado ✓', 'ok');
+    } catch { showStatus('Erro ao criar Gist.', 'err'); }
+  }
+
+  async function saveToGist() {
+    if (!token || !gistId) return;
+    document.getElementById('save-btn').disabled = true;
+    try {
+      const r = await fetch('https://api.github.com/gists/' + gistId, {
+        method: 'PATCH',
+        headers: { Authorization: 'token ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          files: { 'lista_compras.json': { content: JSON.stringify(state, null, 2) } }
+        })
+      });
+      if (!r.ok) throw new Error();
+      lsJ('gc_state', state);
+      const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('sync-label').textContent = 'Salvo ' + t;
+    } catch { showStatus('Erro ao salvar no Gist.', 'err'); }
+    finally { document.getElementById('save-btn').disabled = false; }
+  }
+
+  async function loadFromGist() {
+    if (!token || !gistId) return;
+    document.getElementById('sync-label').textContent = 'Carregando…';
+    try {
+      const r = await fetch('https://api.github.com/gists/' + gistId, {
+        headers: { Authorization: 'token ' + token }
+      });
+      const d = await r.json();
+      const content = d.files?.['lista_compras.json']?.content;
+      if (content) {
+        state = JSON.parse(content);
+        lsJ('gc_state', state);
+        const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('sync-label').textContent = 'Atualizado ' + t;
+        render();
+      }
+    } catch { showStatus('Erro ao carregar do Gist. Usando versão local.', 'err'); }
+  }
+
+  function setExistingGist() {
+    const id = document.getElementById('gist-id-input').value.trim();
+    if (!id) return;
+    gistId = id; ls('gc_gist_id', id);
+    setSetupStatus('Gist definido! Carregando…', 'info');
+    showApp();
+    loadFromGist();
+  }
+
+  function toggleAutosave() {
+    autosave = document.getElementById('autosave-toggle').checked;
+    ls('gc_autosave', autosave);
+  }
+
+  function disconnectGist() {
+    if (!confirm('Desconectar? Os dados locais são mantidos.')) return;
+    token = gistId = null;
+    ['gc_token','gc_gist_id'].forEach(k => localStorage.removeItem(k));
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('setup-panel').style.display = 'block';
+  }
+
+  function clearAll() {
+    if (!confirm('Apagar todos os itens e histórico?')) return;
+    state = { items: [], history: [] };
+    persist(); render();
+  }
+
+  // ── Persist ───────────────────────────────────────────────────────────
+  function persist() {
+    lsJ('gc_state', state);
+    if (autosave) saveToGist();
+  }
+
+  // ── Items ─────────────────────────────────────────────────────────────
+  function addItem() {
+    const name = document.getElementById('new-name').value.trim();
+    if (!name) { document.getElementById('new-name').focus(); return; }
+    const qty  = parseFloat(document.getElementById('new-qty').value) || 1;
+    const unit = document.getElementById('new-unit').value.trim() || 'un';
+    state.items.push({
+      id: Date.now().toString(),
+      name, qty, unit,
+      inStock: false,
+      boughtAt: null
+    });
+    document.getElementById('new-name').value = '';
+    document.getElementById('new-qty').value  = '1';
+    document.getElementById('new-unit').value = '';
+    document.getElementById('new-name').focus();
+    persist(); render();
+  }
+
+  function markBought(id) {
+    const item = state.items.find(i => i.id === id);
+    if (!item) return;
+    item.inStock  = true;
+    item.boughtAt = new Date().toISOString();
+    persist(); render();
+  }
+
+  function markEmpty(id) {
+    const item = state.items.find(i => i.id === id);
+    if (!item) return;
+    if (item.boughtAt) {
+      const days = Math.round((Date.now() - new Date(item.boughtAt)) / 86400000);
+      state.history.push({
+        name: item.name, qty: item.qty, unit: item.unit,
+        boughtAt: item.boughtAt,
+        emptyAt: new Date().toISOString(),
+        days
+      });
+    }
+    item.inStock  = false;
+    item.boughtAt = null;
+    persist(); render();
+  }
+
+  function removeItem(id) {
+    if (!confirm('Remover este item da lista?')) return;
+    state.items = state.items.filter(i => i.id !== id);
+    persist(); render();
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────
+  function getAvgDays(name) {
+    const entries = state.history.filter(h => h.name === name && h.days > 0);
+    if (!entries.length) return 0;
+    return Math.round(entries.reduce((s, e) => s + e.days, 0) / entries.length);
+  }
+
+  function renderItem(item) {
+    const avg = getAvgDays(item.name);
+    let meta = `<span>${item.qty} ${item.unit}</span>`;
+
+    if (item.inStock && item.boughtAt) {
+      const elapsed = Math.round((Date.now() - new Date(item.boughtAt)) / 86400000);
+      const pct     = avg > 0 ? elapsed / avg : -1;
+      const dateStr = new Date(item.boughtAt).toLocaleDateString('pt-BR');
+      meta += `<span>comprado ${dateStr}</span>`;
+      if (avg > 0) meta += `<span>${elapsed}d / ~${avg}d</span>`;
+      if (pct >= 0.9)      meta += `<span class="badge badge-danger">Quase acabando</span>`;
+      else if (pct >= 0.6) meta += `<span class="badge badge-warn">Mais da metade</span>`;
+      else                 meta += `<span class="badge badge-ok">Em estoque</span>`;
+    }
+
+    const action  = item.inStock ? `markEmpty('${item.id}')` : `markBought('${item.id}')`;
+    const tooltip = item.inStock ? 'Marcar como acabou' : 'Marcar como comprado';
+
+    return `<div class="item${item.inStock ? ' in-stock' : ''}">
+      <div class="check${item.inStock ? ' checked' : ''}" onclick="${action}" title="${tooltip}" role="button" tabindex="0"
+           onkeydown="if(event.key==='Enter'||event.key===' '){${action};event.preventDefault()}">
+        ${item.inStock ? '<i class="ti ti-check"></i>' : ''}
+      </div>
+      <div class="item-body">
+        <div class="item-name${item.inStock ? ' strike' : ''}">${escHtml(item.name)}</div>
+        <div class="item-meta">${meta}</div>
+      </div>
+      <button class="item-del" onclick="removeItem('${item.id}')" title="Remover">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>`;
+  }
+
+  function render() {
+    const need = state.items.filter(i => !i.inStock);
+    const have = state.items.filter(i =>  i.inStock);
+
+    document.getElementById('list-need').innerHTML = need.length
+      ? need.map(renderItem).join('')
+      : `<div class="empty"><i class="ti ti-checks"></i>Nenhum item para comprar</div>`;
+
+    document.getElementById('list-have').innerHTML = have.length
+      ? have.map(renderItem).join('')
+      : `<div class="empty" style="padding:16px">Nenhum item em estoque</div>`;
+
+    renderHistorico();
+  }
+
+  function renderHistorico() {
+    const el = document.getElementById('hist-list');
+    if (!el) return;
+    const names = [...new Set(state.history.map(h => h.name))];
+    if (!names.length) {
+      el.innerHTML = `<div class="empty"><i class="ti ti-history"></i>Nenhum histórico ainda.<br>Marque itens como "acabou" para começar.</div>`;
+      return;
+    }
+    el.innerHTML = names.map(name => {
+      const entries  = state.history.filter(h => h.name === name);
+      const avg      = getAvgDays(name);
+      const last     = entries[entries.length - 1];
+      const lastDate = new Date(last.emptyAt).toLocaleDateString('pt-BR');
+      const perMonth = avg > 0 ? (30 / avg * last.qty).toFixed(1) : '?';
+      return `<div class="hist-card">
+        <h3>${escHtml(name)}</h3>
+        <div class="hist-row"><span>Duração média</span><strong>~${avg} dias</strong></div>
+        <div class="hist-row"><span>Quantidade por mês</span><strong>${perMonth} ${escHtml(last.unit)}</strong></div>
+        <div class="hist-row"><span>Última vez acabou</span><strong>${lastDate}</strong></div>
+        <div class="hist-row"><span>Registros</span><strong>${entries.length}×</strong></div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── UI helpers ────────────────────────────────────────────────────────
+  function showApp() {
+    document.getElementById('setup-panel').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('gist-id-row').style.display = 'block';
+    updateGistLink();
+  }
+
+  function updateGistLink() {
+    if (!gistId) return;
+    const a = document.getElementById('gist-link');
+    a.href = 'https://gist.github.com/' + gistId;
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['lista','historico','config'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+    });
+    if (tab === 'config') updateGistLink();
+  }
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('status-bar');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'status ' + type;
+    if (type !== 'info') setTimeout(() => { el.className = 'status'; }, 3500);
+  }
+
+  function setSetupStatus(msg, type) {
+    const el = document.getElementById('setup-status');
+    el.innerHTML = `<div class="status ${type}" style="display:block;margin-top:10px">${msg}</div>`;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  init();
+</script>
+</body>
+</html>
